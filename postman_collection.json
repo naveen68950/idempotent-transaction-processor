@@ -1,0 +1,274 @@
+{
+  "info": {
+    "name": "Idempotent Background Transaction Processing Service",
+    "description": "Sequential demo requests assuming the default startup batch (sequences 1-5) has completed on http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Get Startup Summary",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/reports/summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "reports",
+            "summary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 - Get All Account Balances",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/accounts",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 - Get Account Ledger (ACC-201)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/accounts/ACC-201",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "accounts",
+            "ACC-201"
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 - Inspect Failed Startup Record (TXN-2004)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/transactions/TXN-2004",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "transactions",
+            "TXN-2004"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 - Submit In-Order Transaction (Seq 6 - CREDIT 15.00)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"TXN-2006\",\n  \"requestId\": \"REQ-6\",\n  \"accountId\": \"ACC-201\",\n  \"transactionType\": \"CREDIT\",\n  \"amount\": 15.00,\n  \"currency\": \"USD\",\n  \"sequenceNumber\": 6,\n  \"eventTime\": \"2026-01-15T10:05:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/transactions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "transactions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 - Submit Batch (Seq 8 Out-of-Order + TXN-2006 Duplicate)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  {\n    \"transactionId\": \"TXN-2008\",\n    \"requestId\": \"REQ-8\",\n    \"accountId\": \"ACC-201\",\n    \"transactionType\": \"DEBIT\",\n    \"amount\": 20.00,\n    \"currency\": \"USD\",\n    \"sequenceNumber\": 8,\n    \"eventTime\": \"2026-01-15T10:07:00Z\"\n  },\n  {\n    \"transactionId\": \"TXN-2006\",\n    \"requestId\": \"REQ-6-DUP\",\n    \"accountId\": \"ACC-201\",\n    \"transactionType\": \"CREDIT\",\n    \"amount\": 15.00,\n    \"currency\": \"USD\",\n    \"sequenceNumber\": 6,\n    \"eventTime\": \"2026-01-15T10:05:00Z\"\n  }\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/transactions/batch",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "transactions",
+            "batch"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 - Verify Pending Buffer & Missing Seq 7",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/reports/summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "reports",
+            "summary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 - Submit Missing Seq 7 (Drains Buffered Seq 8)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"TXN-2007\",\n  \"requestId\": \"REQ-7\",\n  \"accountId\": \"ACC-201\",\n  \"transactionType\": \"CREDIT\",\n  \"amount\": 50.00,\n  \"currency\": \"USD\",\n  \"sequenceNumber\": 7,\n  \"eventTime\": \"2026-01-15T10:06:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/transactions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "transactions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 - Verify Final Summary (ACC-201 = 130.00, Pending = 0)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/reports/summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "reports",
+            "summary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 - Submit Invalid Payload (400 Bad Request + Audited FAILED)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"TXN-2009-BAD\",\n  \"requestId\": \"REQ-9\",\n  \"accountId\": \"ACC-201\",\n  \"transactionType\": \"DEBIT\",\n  \"amount\": -25.00,\n  \"currency\": \"USD\",\n  \"sequenceNumber\": 9,\n  \"eventTime\": \"2026-01-15T10:08:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/transactions",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "transactions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 - Query Unknown Transaction (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/transactions/TXN-UNKNOWN",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "transactions",
+            "TXN-UNKNOWN"
+          ]
+        }
+      }
+    }
+  ]
+}

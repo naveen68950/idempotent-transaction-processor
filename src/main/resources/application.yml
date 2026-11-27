@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: idempotent-transaction-processor
+  main:
+    banner-mode: off
+
+logging:
+  level:
+    root: WARN
+    com.mphasis.fde.txprocessor: INFO
+
+app:
+  demo:
+    run-on-startup: true
+
+processor:
+  input-file-path: classpath:sample-transactions.json
+  max-retries: 3
+  retry-delay-ms: 100
+  simulated-transient-failures:
+    TXN-2005: 1
